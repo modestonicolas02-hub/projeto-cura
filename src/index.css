@@ -1,0 +1,8 @@
+@import "tailwindcss";
+/* Carrega a fonte Montserrat do Google */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&display=swap');
+
+/* Define que o site todo usará essa fonte */
+body {
+  font-family: 'Montserrat', sans-serif;
+}
