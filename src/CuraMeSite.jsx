@@ -76,7 +76,7 @@ export default function CuraMeSite() {
       { title: "Relacionamento com Deus", desc: "Uma jornada de intimidade e entrega.", ministracao: "Psicóloga Rosilaine", louvor: "Ministério Cura-me", status: "ENCERRADA" },
       { title: "Tema: Rejeição", desc: "Vencendo as marcas do passado através do amor de Cristo.", ministracao: "Equipe Pastoral", louvor: "Banda Local", status: "ENCERRADA" },
       { title: "Cura da Alma", desc: "Encontro focado em restauração emocional.", ministracao: "Convidado Especial", louvor: "Solo Instrumental", status: "ENCERRADA" },
-      { title: "Live de Oração", desc: "Momento de intercessão e clamor.", ministracao: "Equipe Cura-me", louvor: "Geral", status: "PROGRAMADA" },
+      { title: "Live de Oração", desc: "Momento de intercessão e clamor.", ministracao: "Equipe Cura-me", louvor: "Geral", status: "ENCERRADA" },
     ];
     return Array.from({ length: quantidade }, (_, i) => ({
       title: dadosBase[i]?.title || `Live Especial #${i + 1}`,
