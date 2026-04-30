@@ -5,8 +5,10 @@ export default function CuraMeSite() {
   const [eventoSelecionado, setEventoSelecionado] = useState(null);
   const [liveSelecionada, setLiveSelecionada] = useState(null);
   const [produtoSelecionado, setProdutoSelecionado] = useState(null);
-  // ESTADO PARA DEVOCIONAIS
   const [devocionalSelecionado, setDevocionalSelecionado] = useState(null);
+
+  // NOVO ESTADO PARA O FILTRO DE LIVES (ESTILO IFOOD)
+  const [filtroLive, setFiltroLive] = useState("realizadas");
 
   const [novoTestemunho, setNovoTestemunho] = useState({ nome: "", texto: "" });
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -71,16 +73,17 @@ export default function CuraMeSite() {
 
   const carregarLivesCuraMe = (quantidade) => {
     const dadosBase = [
-      { title: "Relacionamento com Deus", desc: "Uma jornada de intimidade e entrega.", ministracao: "Psicóloga Rosilaine", louvor: "Ministério Cura-me" },
-      { title: "Tema: Rejeição", desc: "Vencendo as marcas do passado através do amor de Cristo.", ministracao: "Equipe Pastoral", louvor: "Banda Local" },
-      { title: "Cura da Alma", desc: "Encontro focado em restauração emocional.", ministracao: "Convidado Especial", louvor: "Solo Instrumental" },
+      { title: "Relacionamento com Deus", desc: "Uma jornada de intimidade e entrega.", ministracao: "Psicóloga Rosilaine", louvor: "Ministério Cura-me", status: "ENCERRADA" },
+      { title: "Tema: Rejeição", desc: "Vencendo as marcas do passado através do amor de Cristo.", ministracao: "Equipe Pastoral", louvor: "Banda Local", status: "ENCERRADA" },
+      { title: "Cura da Alma", desc: "Encontro focado em restauração emocional.", ministracao: "Convidado Especial", louvor: "Solo Instrumental", status: "ENCERRADA" },
+      { title: "Live de Oração", desc: "Momento de intercessão e clamor.", ministracao: "Equipe Cura-me", louvor: "Geral", status: "PROGRAMADA" },
     ];
     return Array.from({ length: quantidade }, (_, i) => ({
       title: dadosBase[i]?.title || `Live Especial #${i + 1}`,
       desc: dadosBase[i]?.desc || "Momento de palavra e oração.",
       ministracao: dadosBase[i]?.ministracao || "Equipe Cura-me",
       louvor: dadosBase[i]?.louvor || "Geral",
-      status: "ENCERRADA",
+      status: dadosBase[i]?.status || (i % 5 === 0 ? "PROGRAMADA" : "ENCERRADA"),
       img: `/lives/live (${i + 1}).jpeg`
     }));
   };
@@ -231,8 +234,12 @@ export default function CuraMeSite() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {Object.keys(dadosDevocionais).map((titulo) => (
                     <div key={titulo} onClick={() => setDevocionalSelecionado(titulo)} className="bg-white p-4 rounded-2xl shadow-md hover:shadow-xl transition-all border border-purple-100 cursor-pointer group">
-                      <div className="overflow-hidden rounded-xl mb-4 h-44">
-                        <img src={dadosDevocionais[titulo].img} className="w-full h-full object-cover group-hover:scale-105 transition-all opacity-90" alt={titulo} />
+                      <div className="overflow-hidden rounded-2xl mb-4 h-44 bg-purple-50 flex items-center justify-center">
+                        <img
+                          src={dadosDevocionais[titulo].img}
+                          className="w-full h-full object-contain p-2 group-hover:scale-105 transition-all opacity-90"
+                          alt={titulo}
+                        />
                       </div>
                       <h4 className="text-lg font-bold text-purple-900">{titulo}</h4>
                       <p className="text-xs text-gray-500 mt-1 uppercase tracking-widest font-bold">{dadosDevocionais[titulo].subtitulo}</p>
@@ -272,31 +279,71 @@ export default function CuraMeSite() {
         {/* LIVES */}
         {activeTab === "lives" && (
           <section className="space-y-10 animate-in fade-in duration-700">
-            <div className="text-center">
+            <div className="text-center space-y-6">
               <h3 className="text-3xl font-black text-purple-950">Nossas Lives</h3>
-              <p className="text-gray-500 max-w-xl mx-auto mt-2">Momentos de palavra e reflexão disponíveis para assistir quando quiser.</p>
+
+              {/* FILTROS */}
+              <div className="flex justify-center gap-3 overflow-x-auto pb-2 px-4">
+                <button
+                  onClick={() => setFiltroLive("realizadas")}
+                  className={`px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-wider transition-all border ${filtroLive === "realizadas"
+                    ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-100 scale-105"
+                    : "bg-white text-gray-400 border-gray-100 hover:border-purple-200"
+                    }`}
+                >
+                  Gravações (Já foram)
+                </button>
+                <button
+                  onClick={() => setFiltroLive("futuras")}
+                  className={`px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-wider transition-all border ${filtroLive === "futuras"
+                    ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-100 scale-105"
+                    : "bg-white text-gray-400 border-gray-100 hover:border-purple-200"
+                    }`}
+                >
+                  Programação (Vem por aí)
+                </button>
+              </div>
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {carregarLivesCuraMe(totalDeLives).map((live, idx) => (
-                <div key={idx} onClick={() => setLiveSelecionada(live)} className="bg-white p-4 rounded-2xl shadow-md border border-purple-100 group hover:shadow-lg transition-all relative flex flex-col cursor-pointer">
-                  <div className="absolute top-6 right-6 z-10 bg-gray-900/70 backdrop-blur-md text-white px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/20">
-                    <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
-                    <span className="text-[9px] font-black uppercase tracking-tighter">{live.status}</span>
+              {carregarLivesCuraMe(totalDeLives)
+                .filter(live => {
+                  if (filtroLive === "realizadas") return live.status === "ENCERRADA";
+                  return live.status === "PROGRAMADA" || live.status === "EM BREVE";
+                })
+                .map((live, idx) => (
+                  <div key={idx} onClick={() => setLiveSelecionada(live)} className="bg-white p-4 rounded-2xl shadow-md border border-purple-100 group hover:shadow-lg transition-all relative flex flex-col cursor-pointer animate-in zoom-in duration-300">
+                    <div className={`absolute top-6 right-6 z-10 backdrop-blur-md text-white px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/20 ${live.status === "ENCERRADA" ? "bg-gray-900/70" : "bg-purple-600/90"}`}>
+                      <div className={`w-1.5 h-1.5 rounded-full ${live.status === "ENCERRADA" ? "bg-gray-400" : "bg-green-400 animate-pulse"}`}></div>
+                      <span className="text-[9px] font-black uppercase tracking-tighter">{live.status}</span>
+                    </div>
+                    {/* Container da imagem com fundo suave e sem cortes */}
+                    <div className="overflow-hidden rounded-2xl mb-4 h-48 bg-purple-50/50 flex items-center justify-center">
+                      <img
+                        src={live.img}
+                        className="w-full h-full object-contain p-2 group-hover:scale-105 transition-all opacity-90 group-hover:opacity-100"
+                        alt={live.title}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-[10px] font-black text-purple-500 uppercase tracking-widest">{live.status === "ENCERRADA" ? "Gravação" : "Agenda"}</span>
+                      <span className="text-gray-300">|</span>
+                      <span className="text-[10px] font-bold text-gray-400 uppercase">{live.status === "ENCERRADA" ? "Finalizada" : "Em breve"}</span>
+                    </div>
+                    <h4 className="text-lg font-black text-purple-900 mt-1">{live.title}</h4>
+                    <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Clique para ver detalhes</p>
+                    <button className="w-full mt-5 py-2.5 bg-purple-50 text-purple-600 rounded-xl text-[10px] font-black uppercase group-hover:bg-purple-600 group-hover:text-white transition-all shadow-sm">Ver Detalhes</button>
                   </div>
-                  <div className="overflow-hidden rounded-xl mb-4 h-48">
-                    <img src={live.img} className="w-full h-full object-cover group-hover:scale-105 transition-all opacity-90 group-hover:opacity-100" alt={live.title} />
-                  </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-[10px] font-black text-purple-500 uppercase tracking-widest">Gravação</span>
-                    <span className="text-gray-300">|</span>
-                    <span className="text-[10px] font-bold text-gray-400 uppercase">Finalizada</span>
-                  </div>
-                  <h4 className="text-lg font-black text-purple-900 mt-1">{live.title}</h4>
-                  <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Clique para ver detalhes</p>
-                  <button className="w-full mt-5 py-2.5 bg-purple-50 text-purple-600 rounded-xl text-[10px] font-black uppercase group-hover:bg-purple-600 group-hover:text-white transition-all shadow-sm">Ver Detalhes</button>
-                </div>
-              ))}
+                ))}
             </div>
+
+            {/* MENSAGEM CASO O FILTRO ESTEJA VAZIO */}
+            {carregarLivesCuraMe(totalDeLives).filter(live => (filtroLive === "realizadas" ? live.status === "ENCERRADA" : live.status !== "ENCERRADA")).length === 0 && (
+              <div className="text-center py-20 bg-white rounded-[3rem] border-2 border-dashed border-purple-100">
+                <p className="text-gray-400 font-bold text-sm uppercase tracking-widest">Nenhuma live encontrada para este filtro. ✨</p>
+              </div>
+            )}
+
             {liveSelecionada && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-950/40 backdrop-blur-sm animate-in fade-in duration-300">
                 <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300 border border-purple-100">
@@ -381,7 +428,8 @@ export default function CuraMeSite() {
             )}
           </section>
         )}
-       {/* COMUNIDADE - SEÇÃO CORRIGIDA [cite: 51, 52] */}
+
+        {/* COMUNIDADE */}
         {activeTab === "comunidade" && (
           <section className="max-w-6xl mx-auto animate-in slide-in-from-bottom duration-700">
             <div className="bg-white rounded-[3rem] shadow-xl border border-purple-100 overflow-hidden flex flex-col md:flex-row">
